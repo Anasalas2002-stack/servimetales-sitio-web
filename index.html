@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servimetales Frey sitio web</title>
-<meta name="claude:search" content="Propuesta de sitio web para una fundición de hierro colombiana, organizada en pestañas: inicio, empresa, hierros, desarrollo, productos, mercados y contacto. Portada con fotos de colada de metal fundido, contadores, cinta en movimiento, selector interactivo de tipos de hierro, proceso paso a paso, catálogo de piezas filtrable por marca y formulario de cotización. Estilo industrial oscuro en rojo, naranja, carbón y crema con texturas de grano y metal.">
+<meta name="claude:search" content="Propuesta de sitio web para una fundición de hierro colombiana, organizada en pestañas: inicio, empresa, hierros, desarrollo, productos, mercados y contacto. Portada con fotos de colada de metal fundido, contadores, cinta en movimiento, selector interactivo de tipos de hierro con micrografías, proceso paso a paso, catálogo de piezas filtrable por marca y formulario de cotización. Estilo industrial oscuro en rojo, naranja, carbón y crema con texturas de grano y metal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -167,9 +167,9 @@ header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bot
 .ilist button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
 .ilist button[aria-selected=true] small{color:#f8ddd2}
 .ipanel{border-radius:4px;overflow:hidden;background:#17120F var(--plate);color:#f4eee6;display:grid;grid-template-rows:auto 1fr;min-height:480px}
-.micro{height:220px;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a2a20,#17120F)}
+.micro{height:clamp(240px,26vw,300px);position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a2a20,#17120F)}
 .micro canvas{width:100%;height:100%;display:block}
-.micro span{position:absolute;left:16px;bottom:12px;font-size:13px;color:#cbbdb0;z-index:2}
+.micro span{position:absolute;left:14px;bottom:12px;font-size:13px;color:#f4eee6;background:rgba(14,11,9,.6);padding:4px 10px;border-radius:2px;z-index:2}
 .ibody{padding:28px 32px 32px;display:flex;flex-direction:column;gap:14px}
 .ibody h3{font-size:40px;text-transform:uppercase;color:var(--org)}
 .meters{display:grid;gap:10px;margin-top:6px}
@@ -401,7 +401,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
     <div class="wrap ironui">
       <div class="ilist" role="tablist" aria-label="Tipos de hierro" id="ilist"></div>
       <div class="ipanel grain" id="ipanel" role="tabpanel">
-        <div class="micro"><canvas id="micro" aria-hidden="true"></canvas><span id="mlab">Microestructura ilustrativa</span></div>
+        <div class="micro"><canvas id="micro" aria-hidden="true"></canvas><span id="mlab">Micrografía ilustrativa · 100×</span></div>
         <div class="ibody" id="ibody"></div>
       </div>
     </div>
@@ -545,17 +545,62 @@ const drawIron=()=>{const it=irons[cur];
  seedMicro();requestAnimationFrame(()=>drawMicro());};
 $('#ilist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.k;drawIron()}});
 
-/* microstructure canvas */
-const mc=$('#micro'),mx=mc.getContext('2d');let parts=[];
-const seedMicro=()=>{const t=irons[cur].t;parts=[];
- for(let i=0;i<(t=='blanco'?40:70);i++)parts.push({x:Math.random(),y:Math.random(),r:t=='nod'?4+Math.random()*7:3+Math.random()*4,a:Math.random()*Math.PI,l:20+Math.random()*50,v:(Math.random()-.5)*.0006,c:Math.random()});};
-const drawMicro=ts=>{const w=mc.clientWidth,h=mc.clientHeight;if(!w){return}
- if(mc.width!=w*2){mc.width=w*2;mc.height=h*2}
- mx.setTransform(2,0,0,2,0,0);mx.clearRect(0,0,w,h);const t=irons[cur].t;
- parts.forEach(p=>{p.x=(p.x+p.v+1)%1;const X=p.x*w,Y=p.y*h;
-  if(t=='nod'||(t=='alea'&&p.c<.5)){const g=mx.createRadialGradient(X-p.r/3,Y-p.r/3,1,X,Y,p.r);g.addColorStop(0,'#6b5e55');g.addColorStop(1,'#1d1612');mx.fillStyle=g;mx.beginPath();mx.arc(X,Y,p.r,0,7);mx.fill();mx.strokeStyle='rgba(226,88,31,.35)';mx.stroke()}
-  else if(t=='gris'){mx.strokeStyle='#0e0a08';mx.lineWidth=2.2;mx.beginPath();mx.moveTo(X,Y);mx.quadraticCurveTo(X+p.l/2,Y+Math.sin(p.a)*14,X+p.l*Math.cos(p.a*.3),Y+p.l*Math.sin(p.a*.3)*.4);mx.stroke()}
-  else{mx.fillStyle=t=='blanco'?'rgba(244,238,230,.75)':'rgba(226,88,31,.75)';mx.save();mx.translate(X,Y);mx.rotate(p.a);mx.fillRect(-p.l/2,-3,p.l,6);mx.restore()}});};
+/* microstructure: procedural metallographic micrographs */
+const mc=$('#micro'),mx=mc.getContext('2d');
+const TW=1200,TH=640,texCache={};let tex=null,swT=0;
+const rng=s=>()=>((s=Math.imul(s^s>>>15,1|s)+(s+Math.imul(s^s>>>7,61|s)^s)|0),((s^s>>>14)>>>0)/4294967296);
+const mkNoise=(R,n)=>{const g=new Float32Array(n*n);for(let i=0;i<g.length;i++)g[i]=R();
+ return (x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,a=(i,j)=>g[((j%n+n)%n)*n+((i%n+n)%n)],u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);
+  return (a(xi,yi)*(1-u)+a(xi+1,yi)*u)*(1-v)+(a(xi,yi+1)*(1-u)+a(xi+1,yi+1)*u)*v}};
+const fbm=(N,x,y)=>N(x,y)*.5+N(x*2.1,y*2.1)*.27+N(x*4.3,y*4.3)*.15+N(x*8.7,y*8.7)*.08;
+const voronoi=(R,cells)=>{const pts=[],gs=Math.sqrt(TW*TH/cells),gx=Math.ceil(TW/gs),gy=Math.ceil(TH/gs),grid=[];
+ for(let j=0;j<gy;j++)for(let i=0;i<gx;i++){const p={x:(i+R())*gs,y:(j+R())*gs,k:pts.length,r:R(),a:R()*Math.PI};pts.push(p);grid[j*gx+i]=p}
+ return (x,y)=>{const ci=Math.floor(x/gs),cj=Math.floor(y/gs);let d1=1e9,d2=1e9,b=null;
+  for(let j=cj-2;j<=cj+2;j++)for(let i=ci-2;i<=ci+2;i++){const p=grid[((j+gy)%gy)*gx+((i+gx)%gx)];if(!p)continue;
+   const dx=x-p.x-(i<0?-TW:i>=gx?TW:0),dy=y-p.y-(j<0?-TH:j>=gy?TH:0),d=dx*dx+dy*dy;if(d<d1){d2=d1;d1=d;b=p}else if(d<d2)d2=d}
+  return [b,Math.sqrt(d2)-Math.sqrt(d1)]}};
+const blob=(c,x,y,r,R,col,jag=.18)=>{const n=26;c.beginPath();for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,rr=r*(1+(R()-.5)*jag);i?c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):c.moveTo(x+rr,y)}c.closePath();c.fillStyle=col;c.fill()};
+const genTex=t=>{const cv=document.createElement('canvas');cv.width=TW;cv.height=TH;const c=cv.getContext('2d'),R=rng(t.length*977+13),N=mkNoise(R,64);
+ const im=c.createImageData(TW,TH),d=im.data;
+ const V=voronoi(R,t=='gris'?90:t=='alea'?60:t=='blanco'?40:220);
+ for(let y=0;y<TH;y++)for(let x=0;x<TW;x++){const o=(y*TW+x)*4,[p,e]=V(x,y),m=fbm(N,x/90,y/90);let v,w=0;
+  if(t=='nod'){const pear=p.r<.28;if(pear){const s=Math.sin((x*Math.cos(p.a)+y*Math.sin(p.a))*2.2+m*9);v=92+s*9+fbm(N,x/14,y/14)*70}else v=212+p.r*16+m*14;
+   if(e<1)v-=pear?10:55*(1-e)}
+  else if(t=='gris'){const s=Math.sin((x*Math.cos(p.a)+y*Math.sin(p.a))*2.4+m*10);v=128+s*7+fbm(N,x/22,y/22)*80+p.r*10}
+  else if(t=='blanco'){const den=fbm(N,x/38,y/120)+fbm(N,x/9,y/30)*.18;v=den>.62?82+fbm(N,x/10,y/10)*60:232+m*14}
+  else{v=70+fbm(N,x/16,y/16)*70+m*20+p.r*10}
+  d[o]=v+6;d[o+1]=v+2;d[o+2]=v-4;d[o+3]=255}
+ c.putImageData(im,0,0);
+ if(t=='nod'){for(let i=0;i<70;i++){const x=R()*TW,y=R()*TH,r=5+R()**1.6*17;blob(c,x,y,r*1.75,R,'rgba(226,221,210,.95)',.25);
+   const g=c.createRadialGradient(x-r*.3,y-r*.3,r*.1,x,y,r);g.addColorStop(0,'#4a433d');g.addColorStop(.55,'#24201c');g.addColorStop(1,'#110e0c');blob(c,x,y,r,R,g,.14)}}
+ if(t=='gris'){c.lineCap='round';for(let i=0;i<240;i++){let x=R()*TW,y=R()*TH,a=R()*Math.PI*2,L=30+R()**1.2*190,w=1.4+R()*3.2;const steps=Math.max(4,L/6|0);
+   const br=()=>{};for(let s=0;s<steps;s++){const k=s/steps,ww=w*Math.sin(Math.PI*Math.min(.95,k+.05));a+=(R()-.5)*.35;const nx=x+Math.cos(a)*6,ny=y+Math.sin(a)*6;
+    c.strokeStyle='#15110f';c.lineWidth=Math.max(.6,ww);c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.stroke();
+    if(R()<.04){let bx=x,by=y,ba=a+(R()<.5?.8:-.8);for(let q=0;q<4;q++){const ex=bx+Math.cos(ba)*6,ey=by+Math.sin(ba)*6;c.lineWidth=Math.max(.5,ww*.6*(1-q/4));c.beginPath();c.moveTo(bx,by);c.lineTo(ex,ey);c.stroke();bx=ex;by=ey;ba+=(R()-.5)*.4}}
+    x=nx;y=ny}}}
+ if(t=='blanco'){const N2=mkNoise(R,64);for(let i=0;i<9000;i++){const x=R()*TW,y=R()*TH;const dd=fbm(N,x/38,y/120)+fbm(N,x/9,y/30)*.18;if(dd>.6)continue;if(fbm(N2,x/30,y/30)<.42)continue;
+   c.fillStyle=`rgba(${60+R()*40|0},${55+R()*35|0},${50+R()*30|0},.9)`;c.beginPath();c.ellipse(x,y,1.2+R()*2.4,1+R()*1.8,R()*3,0,7);c.fill()}}
+ if(t=='alea'){const V2=voronoi(R,14);for(let i=0;i<620;i++){const x=R()*TW,y=R()*TH,[p]=V2(x,y),a=p.a+(R()-.5)*.18,L=10+R()**1.3*60,w=3+R()*6;
+   c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.moveTo(-L/2,0);c.lineTo(-L/2+w*.6,-w/2);c.lineTo(L/2-w*.6,-w/2);c.lineTo(L/2,0);c.lineTo(L/2-w*.6,w/2);c.lineTo(-L/2+w*.6,w/2);c.closePath();
+   c.fillStyle='#ece8df';c.fill();c.lineWidth=.8;c.strokeStyle='rgba(40,34,30,.8)';c.stroke();c.restore()}}
+ /* optical grain + slight softness */
+ const g=c.getImageData(0,0,TW,TH),gd=g.data;for(let i=0;i<gd.length;i+=4){const n=(R()-.5)*14;gd[i]+=n;gd[i+1]+=n;gd[i+2]+=n}c.putImageData(g,0,0);
+ return cv};
+const seedMicro=()=>{const t=irons[cur].t;tex=texCache[t]||(texCache[t]=genTex(t));swT=performance.now()};
+const drawMicro=ts=>{const w=mc.clientWidth,h=mc.clientHeight;if(!w||!tex)return;ts=ts||performance.now();
+ const dpr=Math.min(2,devicePixelRatio||1);if(mc.width!=Math.round(w*dpr)){mc.width=Math.round(w*dpr);mc.height=Math.round(h*dpr)}
+ mx.setTransform(dpr,0,0,dpr,0,0);
+ const z=RM?1:1.06+Math.sin(ts/9000)*.05,sc=Math.max(w/TW,h/TH)*1.25*z,vw=w/sc,vh=h/sc;
+ const px=(TW-vw)*(.5+(RM?0:Math.sin(ts/11000)*.45)),py=(TH-vh)*(.5+(RM?0:Math.cos(ts/13000)*.45));
+ const k=RM?1:Math.min(1,(ts-swT)/700),blur=(1-k)*8;
+ mx.fillStyle='#0e0b09';mx.fillRect(0,0,w,h);
+ if('filter' in mx)mx.filter=blur>.2?`blur(${blur.toFixed(1)}px) brightness(${1+(1-k)*.35})`:'none';
+ mx.globalAlpha=.35+.65*k;mx.drawImage(tex,px,py,vw,vh,0,0,w,h);mx.globalAlpha=1;if('filter' in mx)mx.filter='none';
+ const vg=mx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.max(w,h)*.62);vg.addColorStop(0,'rgba(14,11,9,0)');vg.addColorStop(1,'rgba(14,11,9,.85)');mx.fillStyle=vg;mx.fillRect(0,0,w,h);
+ /* reticle + scale bar */
+ mx.strokeStyle='rgba(244,238,230,.35)';mx.lineWidth=1;mx.beginPath();mx.moveTo(w/2-14,h/2);mx.lineTo(w/2+14,h/2);mx.moveTo(w/2,h/2-14);mx.lineTo(w/2,h/2+14);mx.stroke();
+ const bl=Math.round(50*sc*1.2);mx.fillStyle='rgba(14,11,9,.6)';mx.fillRect(w-bl-34,h-38,bl+22,26);mx.fillStyle='#f4eee6';mx.fillRect(w-bl-23,h-21,bl,3);
+ mx.font='600 11px Inter,sans-serif';mx.textAlign='center';mx.fillText('50 µm',w-bl/2-23,h-25)};
 
 /* process */
 const steps=[
