@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Servimetales Frey sitio web</title>
-<meta name="claude:search" content="Propuesta de sitio web para una fundición de hierro colombiana, organizada en pestañas: inicio, empresa, hierros, desarrollo, productos, mercados y contacto. Portada con fotos de colada de metal fundido, contadores, cinta en movimiento, selector interactivo de tipos de hierro con micrografías, proceso paso a paso, catálogo de piezas filtrable por marca y formulario de cotización. Estilo industrial oscuro en rojo, naranja, carbón y crema con texturas de grano y metal.">
+<meta name="claude:search" content="Propuesta de sitio web para una fundición de hierro colombiana, organizada en pestañas: inicio, empresa, hierros, desarrollo, productos, mercados y contacto. Portada con fotos de colada de metal fundido, contadores, cinta en movimiento, selector interactivo de tipos de hierro con micrografías, proceso paso a paso, catálogo de piezas filtrable por marca y formulario de cotización. Estilo industrial oscuro en rojo, naranja, carbón y crema con texturas de grano, metal y fondos de lava animada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -49,6 +49,12 @@ button{font:inherit}
 .dark h2,.tile h3,.pview h3{text-shadow:0 3px 0 rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.5)}
 .gt{background:var(--grain),linear-gradient(var(--ink),var(--ink));background-size:160px,100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 rgba(226,88,31,.35))}
 .big3{font-size:clamp(40px,5.6vw,72px)}
+.lava{position:relative;isolation:isolate;overflow:hidden}
+.lava>canvas.lv{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block}
+.lava::before{content:"";position:absolute;inset:-50%;z-index:-1;background:var(--grain);background-size:180px;opacity:.55;pointer-events:none;animation:gr .9s steps(6) infinite}
+@keyframes gr{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+.stats.lava{background:#2a0b08}
+.dark.lava{background:#17120F}
 /* header + tabs */
 header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bottom:1px solid #2c221c}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:74px;max-width:1340px;margin:auto;padding-inline:max(3vw,16px)}
@@ -336,7 +342,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
     <div class="dots" id="dots"></div>
     <span class="scrollcue" aria-hidden="true"></span>
   </div>
-  <div class="stats grain">
+  <div class="stats lava" data-lava="hot">
     <div><b data-n="2001" data-plain>2001</b><span>Año de fundación</span></div>
     <div><b data-n="25" data-pre="+">+25</b><span>Años de experiencia</span></div>
     <div><b data-n="4">4</b><span>Familias de hierro</span></div>
@@ -359,7 +365,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
       </div>
     </div>
   </div>
-  <div class="band dark grain" style="padding-top:clamp(48px,6vw,80px)">
+  <div class="band dark lava" data-lava="deep" style="padding-top:clamp(48px,6vw,80px)">
     <div class="wrap">
       <p class="kick">Explore</p>
       <div class="tiles">
@@ -386,7 +392,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
       <div class="portrait rv" style="--i:2"><img src="img/u/obrero.jpg" alt="Fundidor trabajando junto a un horno con metal incandescente" data-par></div>
     </div>
   </div>
-  <div class="band dark grain">
+  <div class="band dark lava" data-lava="deep">
     <div class="wrap">
       <p class="kick">Lo que nos define</p>
       <h2>Cuatro razones para fundir con nosotros</h2>
@@ -417,7 +423,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
 <section class="page" id="p-desarrollo" data-tab="desarrollo">
   <div class="banner grain"><img src="img/u/horno.jpg" alt="Metal fundido saliendo de un horno hacia la cuchara">
     <div class="wrap"><p class="kick rv">Desarrollo y calidad</p><h1 class="rv" style="--i:1">De la idea a la pieza fundida</h1><p class="rv" style="--i:2">Nuestra área interna de desarrollo acompaña el diseño y la creación de cada pieza; el área de calidad revisa que cumpla la especificación.</p></div></div>
-  <div class="band dark grain">
+  <div class="band dark lava" data-lava="deep">
     <div class="wrap proc">
       <div class="plist" role="tablist" aria-label="Etapas del proceso" id="plist"></div>
       <div class="pview" id="pview" role="tabpanel"></div>
@@ -439,7 +445,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
       <div class="grid" id="grid"></div>
     </div>
   </div>
-  <div class="band dark grain" style="position:relative;overflow:hidden">
+  <div class="band dark lava" data-lava="deep" style="position:relative;overflow:hidden">
     <span class="ghost" style="left:-2vw;bottom:-20px" aria-hidden="true">FUNDICIÓN</span>
     <div class="wrap" style="position:relative;z-index:3">
       <p class="kick">Más líneas</p>
@@ -491,7 +497,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
 </section>
 </main>
 
-<footer>
+<footer class="lava" data-lava="deep">
   <div class="wrap">
     <img src="img/logo-smf-texto-blanco.png" alt="Servimetales Frey">
     <nav aria-label="Pie de página"><a href="#empresa">Empresa</a><a href="#hierros">Hierros</a><a href="#desarrollo">Desarrollo</a><a href="#productos">Productos</a><a href="#mercados">Mercados</a><a href="#contacto">Contacto</a></nav>
@@ -640,13 +646,28 @@ $('#dots').innerHTML=sl.map((_,k)=>`<button aria-label="Foto ${k+1}" class="${k?
 const go=k=>{si=k;sl.forEach((s,j)=>s.classList.toggle('on',j==k));$$('#dots button').forEach((d,j)=>d.classList.toggle('on',j==k));clearTimeout(siT);if(!RM)siT=setTimeout(()=>go((si+1)%sl.length),6500)};
 $('#dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)});
 
+/* lava grain gradient */
+const PAL={hot:[[42,11,8],[110,18,14],[157,25,20],[200,60,25],[226,88,31]],deep:[[23,18,15],[38,20,15],[80,20,14],[140,30,18],[200,70,28]]};
+const ramp=(P,v)=>{v=Math.max(0,Math.min(.999,v))*(P.length-1);const i=v|0,f=v-i,a=P[i],b=P[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
+const lavas=$$('[data-lava]').map((el,k)=>{const c=document.createElement('canvas');c.className='lv';c.width=96;c.height=54;c.setAttribute('aria-hidden','true');el.prepend(c);
+ const R=rng(k*131+7),bl=[];for(let i=0;i<7;i++)bl.push({x:R(),y:R(),r:.18+R()*.22,sx:.00004+R()*.00007,sy:.00003+R()*.00006,p:R()*6.3});
+ return {el,c,x:c.getContext('2d'),P:PAL[el.dataset.lava]||PAL.deep,bl,im:null,vis:false}});
+const lio=new IntersectionObserver(es=>es.forEach(e=>{const l=lavas.find(l=>l.el==e.target);if(l)l.vis=e.isIntersecting}));
+lavas.forEach(l=>lio.observe(l.el));
+let lavaT=0;
+const drawLava=ts=>{if(ts-lavaT<33)return;lavaT=ts;
+ lavas.forEach(l=>{if(!l.vis||(RM&&l.done))return;const w=l.c.width,h=l.c.height;l.im=l.im||l.x.createImageData(w,h);const d=l.im.data,t=RM?0:ts;
+  const B=l.bl.map(b=>[(.5+.48*Math.sin(t*b.sx+b.p))*w,(.5+.48*Math.cos(t*b.sy+b.p*1.7))*h,(b.r*w)**2]);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let f=0;for(const [bx,by,r2] of B){const dx=x-bx,dy=(y-by)*1.6;f+=r2/(dx*dx+dy*dy+r2*.35)}
+   const col=ramp(l.P,Math.pow(f/7,1.6)),o=(y*w+x)*4;d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}
+  l.x.putImageData(l.im,0,0);l.done=true})};
 /* counters */
 const count=()=>$$('.stats b').forEach(b=>{const n=+b.dataset.n,pre=b.dataset.pre||'',from=b.dataset.plain!=null?1960:0;if(RM){return}
  const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1600),e=1-Math.pow(1-k,3);b.textContent=pre+Math.round(from+(n-from)*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
 
 /* loop */
 let page='inicio';
-const loop=ts=>{if(!RM){if(page=='hierros')drawMicro(ts)}requestAnimationFrame(loop)};
+const loop=ts=>{drawLava(ts);if(!RM){if(page=='hierros')drawMicro(ts)}requestAnimationFrame(loop)};
 
 /* parallax */
 addEventListener('scroll',()=>{if(RM)return;$$('.page.on [data-par]').forEach(im=>{const r=im.parentElement.getBoundingClientRect();im.style.transform=`translateY(${(r.top+r.height/2-innerHeight/2)*-.08}px) scale(1.15)`})},{passive:true});
