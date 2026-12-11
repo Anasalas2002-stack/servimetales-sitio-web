@@ -14,7 +14,7 @@
 --bg:light-dark(#F4EEE6,#120d0b);--card:light-dark(#ffffff,#1d1613);--ink:light-dark(#17120F,#f4eee6);--mute:light-dark(#5E5249,#b9aca1);--line:light-dark(#dcd0c2,#33281f);--redt:light-dark(#9D1914,#f07a5a);
 --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 --plate:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M4 10l6-6M18 24l6-6' stroke='%23ffffff' stroke-opacity='.07' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
---ease:cubic-bezier(.7,0,.2,1)}
+--ease:cubic-bezier(.7,0,.2,1);--r:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -45,6 +45,10 @@ button{font:inherit}
 .kick::before{content:"";width:36px;height:3px;background:currentColor}
 .ghost{font:900 clamp(90px,17vw,240px)/.8 'Saira Condensed',sans-serif;color:transparent;-webkit-text-stroke:1.5px rgba(226,88,31,.28);position:absolute;pointer-events:none;user-select:none;white-space:nowrap;z-index:0}
 
+.hero h1,.banner h1,.contact h1,.hist blockquote{text-shadow:0 4px 0 rgba(0,0,0,.25),0 18px 40px rgba(0,0,0,.55)}
+.dark h2,.tile h3,.pview h3{text-shadow:0 3px 0 rgba(0,0,0,.3),0 12px 30px rgba(0,0,0,.5)}
+.gt{background:var(--grain),linear-gradient(var(--ink),var(--ink));background-size:160px,100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(4px 4px 0 rgba(226,88,31,.35))}
+.big3{font-size:clamp(40px,5.6vw,72px)}
 /* header + tabs */
 header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bottom:1px solid #2c221c}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;height:74px;max-width:1340px;margin:auto;padding-inline:max(3vw,16px)}
@@ -112,15 +116,15 @@ header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bot
 .stats span{font-size:15px;color:#f8ddd2}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(2){border-right:0}}
 
-.marq{overflow:hidden;background:#17120F;color:#f4eee6;border-block:1px solid #2c221c;padding:18px 0}
+.marq{overflow:hidden;background:#17120F;color:#f4eee6;border-block:1px solid #2c221c;padding:12px 0}
 .marq .tr{display:flex;width:max-content;animation:mq 40s linear infinite}
 .marq:hover .tr{animation-play-state:paused}
-.marq span{font:700 clamp(26px,3vw,40px)/1 'Saira Condensed',sans-serif;text-transform:uppercase;padding-inline:28px;display:flex;align-items:center;gap:56px}
-.marq span::after{content:"";width:14px;height:14px;background:var(--org);transform:rotate(45deg);flex:none}
+.marq span{font:600 clamp(16px,1.5vw,20px)/1 'Saira Condensed',sans-serif;letter-spacing:.04em;text-transform:uppercase;padding-inline:18px;display:flex;align-items:center;gap:36px}
+.marq span::after{content:"";width:8px;height:8px;background:var(--org);transform:rotate(45deg);flex:none}
 @keyframes mq{to{transform:translateX(-50%)}}
 
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.tile{position:relative;aspect-ratio:3/4;border-radius:4px;overflow:hidden;color:#fff;text-decoration:none;display:flex;align-items:flex-end;padding:26px}
+.tile{position:relative;aspect-ratio:3/4;border-radius:var(--r);overflow:hidden;color:#fff;text-decoration:none;display:flex;align-items:flex-end;padding:26px}
 .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .tile::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 30%,rgba(23,18,15,.9));transition:background .5s}
 .tile:hover img{transform:scale(1.08)}
@@ -132,16 +136,16 @@ header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bot
 
 .intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;position:relative}
 .stack{position:relative;aspect-ratio:1/1}
-.stack img{position:absolute;border-radius:4px;object-fit:cover;box-shadow:0 30px 60px -25px rgba(0,0,0,.6)}
+.stack img{position:absolute;border-radius:var(--r);object-fit:cover;box-shadow:0 30px 60px -25px rgba(0,0,0,.6)}
 .stack .a{left:0;top:0;width:72%;height:78%}
-.stack .b{right:0;bottom:0;width:52%;height:58%;border:8px solid var(--bg)}
-.stack .tag{position:absolute;left:8%;bottom:6%;background:var(--org);color:#17120F;padding:16px 20px;font:800 22px/1 'Saira Condensed',sans-serif;text-transform:uppercase;z-index:2}
+.stack .b{right:0;bottom:0;width:52%;height:58%}
+.stack .tag{position:absolute;left:8%;bottom:6%;border-radius:8px;background:var(--org);color:#17120F;padding:16px 20px;font:800 22px/1 'Saira Condensed',sans-serif;text-transform:uppercase;z-index:2}
 @media(max-width:860px){.intro{grid-template-columns:1fr}}
 
 /* empresa */
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
 .split .txt{display:flex;flex-direction:column;gap:20px}
-.portrait{border-radius:4px;overflow:hidden;aspect-ratio:3/4;position:relative}
+.portrait{border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;position:relative}
 .portrait img{width:100%;height:100%;object-fit:cover;transition:transform .2s linear}
 @media(max-width:860px){.split{grid-template-columns:1fr}.portrait{aspect-ratio:4/3}}
 .values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:#2c221c;border:2px solid #2c221c;margin-top:48px}
@@ -166,7 +170,7 @@ header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bot
 .ilist button:hover{transform:translateX(6px);border-color:var(--org)}
 .ilist button[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}
 .ilist button[aria-selected=true] small{color:#f8ddd2}
-.ipanel{border-radius:4px;overflow:hidden;background:#17120F var(--plate);color:#f4eee6;display:grid;grid-template-rows:auto 1fr;min-height:480px}
+.ipanel{border-radius:var(--r);overflow:hidden;background:#17120F var(--plate);color:#f4eee6;display:grid;grid-template-rows:auto 1fr;min-height:480px}
 .micro{height:clamp(240px,26vw,300px);position:relative;overflow:hidden;background:radial-gradient(circle at 50% 50%,#3a2a20,#17120F)}
 .micro canvas{width:100%;height:100%;display:block}
 .micro span{position:absolute;left:14px;bottom:12px;font-size:13px;color:#f4eee6;background:rgba(14,11,9,.6);padding:4px 10px;border-radius:2px;z-index:2}
@@ -193,7 +197,7 @@ header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bot
 .plist button[aria-selected=true] .n svg{stroke:#17120F}
 .plist button[aria-selected=true] .bar2{animation:prog 6s linear forwards}
 @keyframes prog{to{width:100%}}
-.pview{position:relative;border-radius:4px;overflow:hidden;aspect-ratio:4/3.3;background:#000}
+.pview{position:relative;border-radius:var(--r);overflow:hidden;aspect-ratio:4/3.3;background:#000}
 .pview img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.75}
 .pview div{position:absolute;left:0;right:0;bottom:0;padding:28px 30px;background:linear-gradient(180deg,transparent,rgba(23,18,15,.95) 40%);z-index:2;display:flex;flex-direction:column;gap:10px}
 .pview h3{font-size:38px;text-transform:uppercase;color:#fff}
@@ -206,7 +210,7 @@ header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bot
 .filters button:hover{border-color:var(--org)}
 .filters button[aria-pressed=true]{background:#17120F;border-color:#17120F;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.card{background:#fff;color:#17120F;border-radius:4px;overflow:hidden;display:flex;flex-direction:column;transform-style:preserve-3d;transition:box-shadow .3s;position:relative}
+.card{background:#fff;color:#17120F;border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transform-style:preserve-3d;transition:box-shadow .3s;position:relative}
 .card:hover{box-shadow:0 26px 50px -24px rgba(23,18,15,.55)}
 .card .ph{aspect-ratio:1;padding:20px;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#ffffff 0%,#efe7dd 100%)}
 .card img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .5s var(--ease)}
@@ -237,7 +241,7 @@ header{position:sticky;top:0;z-index:40;background:#17120F;color:#fff;border-bot
 .mk div.wide{grid-column:span 2;background:var(--org);color:#17120F}
 .mk div.wide svg{stroke:#17120F}
 @media(max-width:900px){.mk{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.wideimg{position:relative;height:clamp(280px,40vw,460px);overflow:hidden}
+.wideimg{position:relative;height:clamp(280px,40vw,460px);overflow:hidden;border-radius:var(--r);margin:0 max(4vw,16px) clamp(40px,6vw,80px)}
 .wideimg img{position:absolute;left:0;top:-15%;width:100%;height:130%;object-fit:cover}
 
 /* contacto */
@@ -349,7 +353,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
       </div>
       <div style="display:flex;flex-direction:column;gap:20px">
         <p class="kick rv" style="--i:2">Quiénes somos</p>
-        <h2 class="rv" style="--i:3">Fabricamos más que piezas</h2>
+        <h2 class="rv gt big3" style="--i:3">Fabricamos más que piezas</h2>
         <p class="lead rv" style="--i:4">Somos una empresa colombiana especializada en fundición de hierro. Desarrollamos soluciones a la medida de cada necesidad industrial, desde el diseño de la pieza hasta el lote final.</p>
         <a class="btn dk rv" style="--i:5;align-self:start" href="#empresa">Conocer la empresa <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
@@ -374,7 +378,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
   <div class="band">
     <div class="wrap split">
       <div class="txt">
-        <h2 class="rv" style="--i:1">Colombianos, fundidores, desde 2001</h2>
+        <h2 class="rv gt big3" style="--i:1">Colombianos, fundidores, desde 2001</h2>
         <p class="lead rv" style="--i:2">Somos una empresa colombiana fundada en 2001, especializada en fundición de hierro, con más de 25 años de experiencia en el desarrollo y fabricación de piezas para diferentes aplicaciones industriales.</p>
         <p class="rv" style="--i:3">Fabricamos de acuerdo con las necesidades y especificaciones de cada cliente, con flexibilidad en tamaños, geometrías, acabados y lotes de producción. Manejamos hierros nodulares, gris, blanco y aleaciones especiales.</p>
         <p class="rv" style="--i:4">Nuestra planta está en Itagüí, Antioquia, desde donde atendemos ladrilleras, minería, transporte pesado, acueductos, construcción, ferrocarriles y la industria en general.</p>
@@ -428,7 +432,7 @@ footer .cred{flex-basis:100%;font-size:13px;color:#8f7d70;border-top:1px solid #
   <div class="band">
     <div class="wrap">
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px">
-        <h2>Catálogo de soportería 2026</h2>
+        <h2 class="gt big3">Catálogo de soportería 2026</h2>
         <a class="btn dk" href="#contacto">Pedir el catálogo completo</a>
       </div>
       <div class="filters" id="filters" aria-label="Filtrar por marca"></div>
